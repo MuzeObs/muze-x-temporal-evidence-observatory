@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const c=require('../core.js'),demo=require('../demo.js');
+test('valid demo',()=>assert.equal(c.validate(demo),demo));
+test('version',()=>assert.throws(()=>c.validate({...demo,version:2})));
+test('missing table',()=>assert.throws(()=>c.validate({...demo,tables:{}})));
+test('row length',()=>assert.throws(()=>c.validate({...demo,tables:{...demo.tables,events:{headers:['x'],rows:[[1,2]]}}})));
+test('nested cell rejected',()=>assert.throws(()=>c.validate({...demo,tables:{...demo.tables,events:{headers:['x'],rows:[[{a:1}]]}}})));
+test('branches',()=>assert.deepEqual(c.branches(demo.tables.events),['Contrat','Technique','Données']));
+test('local filter',()=>assert.equal(c.filter(demo.tables.events,'Technique').length,2));
+test('search case insensitive',()=>assert.equal(c.filter(demo.tables.events,'','UNKNOWN').length,1));
+test('duplicates remain',()=>assert.equal(c.filter({headers:['x'],rows:[[1],[1]]}).length,2));
+test('raw text retained',()=>assert.equal(c.filter({headers:['x'],rows:[['<script>']]})[0][0],'<script>'));

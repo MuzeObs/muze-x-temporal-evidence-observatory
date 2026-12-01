@@ -1,0 +1,21 @@
+name: Validate public boundary
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check app.js && node --check demo.js && node --check core.js
+      - run: node --test tests/*.test.cjs
+      - name: Check allowed tracked paths
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          allowed = {'README.md','index.html','style.css','core.js','demo.js','app.js','.gitignore','.nojekyll','docs/METHODE.md','docs/FORMAT.md','docs/DPE.md','docs/CONFIDENTIALITE.md','tests/core.test.cjs','.github/workflows/validate.yml'}
+          actual = set(subprocess.check_output(['git','ls-files'], text=True).splitlines())
+          assert actual <= allowed, sorted(actual-allowed)
+          PY

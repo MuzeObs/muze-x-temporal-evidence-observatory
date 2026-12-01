@@ -1,0 +1,13 @@
+*.pdf
+*.xlsx
+*.xls
+*.zip
+*.eml
+*.msg
+*.docx
+*.xml
+*.csv
+*.json
+private/
+local/
+.DS_Store
