@@ -11,3 +11,5 @@
 private/
 local/
 .DS_Store
+
+*.mxvault
